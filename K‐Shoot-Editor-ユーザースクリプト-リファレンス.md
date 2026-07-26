@@ -25,7 +25,7 @@ function execute(chart, ctx) {
 
 `user_scripts`フォルダ内にスクリプト毎のサブフォルダを作成し、`manifest.json`と`script.js`を配置します。
 
-なお、`user_scripts`フォルダは以下に作成します。エディタの「スクリプト＞スクリプトフォルダを開く」から開くこともできます。
+なお、`user_scripts`フォルダは以下に配置されています。エディタの「スクリプト＞スクリプトフォルダを開く」から開くこともできます。
 
 - Windowsの場合:  `user_scripts`フォルダ(editor.exeと同じディレクトリ内)
 - macOSの場合:  `~/Library/Application Support/kshootmania/editor/user_scripts`フォルダ
