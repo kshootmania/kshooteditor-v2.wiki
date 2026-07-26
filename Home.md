@@ -1,1 +1,1 @@
-- K-Shoot Editor ユーザースクリプトリファレンス(準備中)
+- [K-Shoot Editor ユーザースクリプトリファレンス](https://github.com/kshootmania/kshooteditor-v2/wiki/K%E2%80%90Shoot-Editor-%E3%83%A6%E3%83%BC%E3%82%B6%E3%83%BC%E3%82%B9%E3%82%AF%E3%83%AA%E3%83%97%E3%83%88-%E3%83%AA%E3%83%95%E3%82%A1%E3%83%AC%E3%83%B3%E3%82%B9)
