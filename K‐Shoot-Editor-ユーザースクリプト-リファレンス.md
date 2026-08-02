@@ -86,12 +86,13 @@ user_scripts/
 | `Editor` | エディタへの変更反映、バージョン情報 |
 | `Dialog` | ユーザー入力用の各種ダイアログ |
 | `File` | ファイルの読み書き、ファイル選択ダイアログ |
+| `Render` | 音声・動画の書き出し |
 | `Script` | 別スクリプトファイルの読み込み |
 | `System` | 外部コマンド実行 |
 
 ### エラー処理
 
-- `File`系、`Script`系、`System`系の関数は失敗時にJavaScript例外をthrowします。`try`/`catch`で捕捉できます
+- `File`系、`Render`系、`Script`系、`System`系の関数は失敗時にJavaScript例外をthrowします。`try`/`catch`で捕捉できます
 - `Dialog`系の関数はユーザーがキャンセルした場合に`null`を返します
 - 未捕捉の例外が発生した場合、スクリプトの実行は中断され、エディタへの変更は反映されません
 
@@ -114,6 +115,7 @@ user_scripts/
 | `ctx.cursorRangeEnd` | number | カーソル範囲の終了位置(Pulse) |
 | `ctx.hasCursorRange` | boolean | カーソル範囲が設定されているか |
 | `ctx.chartEndPulse` | number | 譜面末尾の位置(Pulse) |
+| `ctx.hasUnsavedChanges` | boolean | 未保存の変更があるか<small>(※v2.2.1〜)</small> |
 | `ctx.editTool` | string | 編集ツール([Editor.setEditTool](#editorsetedittoolvalue)を参照) |
 | `ctx.editTarget` | string | 編集ターゲット([Editor.setEditTarget](#editorsetedittargetvalue)を参照) |
 | `ctx.quantizeDiv` | number | クオンタイズ分割数 |
@@ -300,6 +302,25 @@ BTレーンとFXレーンを合わせたボタンレーン数(6)
 | `Editor.version.full` | string | バージョン文字列 |
 
 例えばバージョンが2.1.0-alpha1の場合、`major`は`2`、`minor`は`1`、`patch`は`0`、`full`は`"2.1.0-alpha1"`になります。
+
+### `Editor.platform` <small>(※v2.2.1〜)</small>
+
+実行中のOSを表す文字列です。
+
+| 値 | OS |
+|---|---|
+| `"windows"` | Windows |
+| `"macos"` | macOS |
+| `"linux"` | Linux |
+| `""` | 上記以外のOS |
+
+```js
+if (Editor.platform === "windows") {
+	System.runCommand("explorer", [File.chartFolderPath()]);
+} else if (Editor.platform === "macos") {
+	System.runCommand("open", [File.chartFolderPath()]);
+}
+```
 
 ## Chart系
 
@@ -1281,6 +1302,73 @@ const files = File.listFiles(File.chartFolderPath());
 - フォルダが存在しない場合は例外をthrowします
 - サブフォルダは含まれません
 
+### `File.createFolder(path)` <small>(※v2.2.1〜)</small>
+
+フォルダを作成します。
+
+```js
+File.createFolder("output");
+```
+
+### 引数
+
+- `path` (string型): フォルダパス
+
+### 戻り値
+
+なし
+
+### 注意点
+
+- 途中の存在しないフォルダもまとめて作成されます
+- スクリプトフォルダ外のパスの場合は確認ダイアログが表示されます
+- 作成に失敗した場合は例外をthrowします
+
+### `File.deleteFile(path)` <small>(※v2.2.1〜)</small>
+
+ファイルを削除します。
+
+```js
+File.deleteFile("output/temp.txt");
+```
+
+### 引数
+
+- `path` (string型): ファイルパス
+
+### 戻り値
+
+なし
+
+### 注意点
+
+- スクリプトフォルダ外のパスの場合は確認ダイアログが表示されます(許可済みパスでも表示されます)
+- ファイルが存在しない場合や削除に失敗した場合は例外をthrowします
+
+### `File.deleteFolder(path)` <small>(※v2.2.1〜)</small>
+
+フォルダを中身ごと削除します。
+
+```js
+File.deleteFolder("output");
+```
+
+### 引数
+
+- `path` (string型): フォルダパス
+
+### 戻り値
+
+なし
+
+### 注意点
+
+- スクリプトフォルダ内のパスの場合は確認なしで削除されます
+- スクリプトフォルダ外のパスの場合、中のファイルごとに確認ダイアログが表示されます。「今回の実行中は確認しない」にチェックすると、以降のファイルは確認なしで削除されます
+- スクリプトフォルダ外の場合、すべてのファイルを削除し終わった後、フォルダ自体の削除の確認ダイアログが表示されます。この確認はチェックボックスの状態に関係なく表示されます
+- 途中で拒否した場合は例外をthrowします。それまでに削除されたファイルは元に戻りません
+- フォルダが存在しない場合や削除に失敗した場合は例外をthrowします
+
 ### `File.chartFilePath()`
 
 編集中の譜面ファイルのパスを返します。
@@ -1386,11 +1474,141 @@ if (result.exitCode !== 0) {
 
 ### 注意点
 
+
+- 「ツール＞環境設定」(macOSでは「K-Shoot Editor＞設定」)の「スクリプト」ページで「スクリプトによる外部コマンドの実行を許可する」が有効になっている必要があります。無効の場合はその旨のダイアログが表示され、例外がthrowされます
 - 初回実行時はユーザーへ許可を求める確認ダイアログが表示されます
     - ユーザーが許可しなかった場合は例外がthrowされます
     - 許可はコマンドと引数の組み合わせ単位で、同じスクリプト実行中でも引数が異なれば再度確認されます
+    - ユーザーが「このコマンドは次回から確認しない」にチェックを入れた場合、スクリプトとコマンド内容の組の許可が記憶され、次回から確認なしで実行されます。ただし、スクリプトの内容が変更されると記憶した許可は無効になり、再度確認されます
 - コマンド名を指定した場合はPATHから実行ファイルを検索します。シェルの解釈は行われません
 - 実行中はダイアログが表示され、完了まで待機します。キャンセルするとコマンドは強制終了され、例外がthrowされます
+
+## Render系
+
+音声・動画を書き出すことができます。<small>(※v2.2.1〜)</small>
+
+書き出し中は進捗ダイアログが表示され、完了までスクリプトの実行がブロックされます。出力パスは`File`系と同様にスクリプトフォルダ基準で解決され、スクリプトフォルダ外への書き込みには確認ダイアログが表示されます。
+
+### `Render.renderAudio(path, options)` <small>(※v2.2.1〜)</small>
+
+譜面の音声を音声ファイルに書き出します。
+
+```js
+Render.renderAudio("output.ogg");
+Render.renderAudio("output.wav", { assistTick: true, chartFilePath: "../other/chart.ksh" });
+```
+
+### 引数
+
+- `path` (string型): 出力先のファイルパス。拡張子(`.wav`/`.ogg`/`.mp3`)で出力フォーマットが決まります
+- `options` (object型、省略可): 書き出しオプション。省略したプロパティは既定値になります
+
+| プロパティ | 型 | 既定値 | 内容 |
+|---|---|---|---|
+| `chartFilePath` | string | (現在の譜面) | 書き出す譜面ファイル(.ksh/.kson)のパス。省略時は現在編集中の譜面 |
+| `songAudio` | boolean | true | 曲の音声を含めるか |
+| `fxAudioEffect` | boolean | true | FXの音声エフェクトを適用 |
+| `laserAudioEffect` | boolean | true | LASERの音声エフェクトを適用 |
+| `laserSlamSE` | boolean | false | 直角音を含めるか |
+| `fxChipSE` | boolean | false | チップFXの音を含めるか |
+| `assistTick` | boolean | false | Assist Tickを含めるか |
+| `assistTickVolume` | number | 100 | Assist Tickの音量(0〜100) |
+| `applyBgmOffset` | boolean | true | 譜面のオフセットを適用するか(offset=0で使用できる音声を出力するか) |
+| `extendForSETail` | boolean | true | SEの再生が終わるまで音声を延長するか |
+| `trailingSilenceSec` | number | 0.0 | 末尾に挿入する無音の秒数(0〜30) |
+| `sampleRate` | number | 44100 | サンプリングレート(44100または48000のみ指定可) |
+
+### 戻り値
+
+なし
+
+### 注意点
+
+- キャンセルした場合や失敗した場合は例外がthrowされます
+- `chartFilePath`省略時、`Editor.setChart`による変更はスクリプト完了後に反映されるため、書き出されるのは変更前の譜面です
+- 曲の音声ファイルが見つからない場合や譜面ファイルが未保存の場合は、曲の音声は無音として書き出されます
+
+### `Render.renderMovie(path, options)` <small>(※v2.2.1〜)</small>
+
+譜面をオートプレイ動画(mp4)に書き出します。
+
+```js
+Render.renderMovie("output.mp4");
+Render.renderMovie("output.mp4", { width: 1920, height: 1080, hispeed: 600 });
+```
+
+### 引数
+
+- `path` (string型): 出力先のファイルパス(拡張子は`.mp4`のみ)
+- `options` (object型、省略可): 書き出しオプション。省略したプロパティは既定値になります
+
+| プロパティ | 型 | 既定値 | 内容 |
+|---|---|---|---|
+| `chartFilePath` | string | (現在の譜面) | 書き出す譜面ファイル(.ksh/.kson)のパス。省略時は現在編集中の譜面 |
+| `width` | number | 1280 | 動画の幅(128〜3840) |
+| `height` | number | 720 | 動画の高さ(128〜3840) |
+| `fps` | number | 60 | フレームレート(15〜120) |
+| `hispeed` | number | 400 | ハイスピード(25〜2000) |
+| `videoBitrate` | number | 8000000 | 映像ビットレート(bps) |
+| `audioBitrate` | number | 192000 | 音声ビットレート(bps) |
+| `sampleRate` | number | 44100 | 音声のサンプリングレート(44100または48000) |
+| `includeAudio` | boolean | true | 音声を含めるか |
+| `assistTick` | boolean | false | Assist Tickを含めるか |
+| `assistTickVolume` | number | 100 | Assist Tickの音量(0〜100) |
+| `includePrepareScreen` | boolean | true | プレイ前の画面を含めるか |
+| `includePerfectDisplay` | boolean | true | PERFECT表示とフェードアウトを含めるか |
+
+### 戻り値
+
+なし
+
+### 注意点
+
+- キャンセルした場合や失敗した場合は例外がthrowされます
+- `chartFilePath`省略時、`Editor.setChart`による変更はスクリプト完了後に反映されるため、書き出されるのは変更前の譜面です
+- 譜面で指定したムービーファイル(左側に出る小窓のムービー)は動画に含まれません
+
+### `Render.showAudioRenderOptionsDialog()` <small>(※v2.2.1〜)</small>
+
+音声書き出しの設定ダイアログを表示し、設定内容をオブジェクトで返します。
+
+```js
+const options = Render.showAudioRenderOptionsDialog();
+if (options === null) {
+	return;
+}
+Render.renderAudio("output." + options.format, options);
+```
+
+### 引数
+
+なし
+
+### 戻り値
+
+`Render.renderAudio`の`options`にそのまま渡せる形式のオブジェクト。キャンセルした場合は`null`
+
+ダイアログで選択したフォーマットは`format`プロパティ(`"wav"`/`"ogg"`/`"mp3"`)で返されます。出力フォーマットは`renderAudio`の出力パスの拡張子で決まるため、上記の例のようにファイル名へ反映させてください。
+
+### `Render.showMovieRenderOptionsDialog()` <small>(※v2.2.1〜)</small>
+
+動画書き出しの設定ダイアログを表示し、設定内容をオブジェクトで返します。
+
+```js
+const options = Render.showMovieRenderOptionsDialog();
+if (options === null) {
+	return;
+}
+Render.renderMovie("output.mp4", options);
+```
+
+### 引数
+
+なし
+
+### 戻り値
+
+`Render.renderMovie`の`options`にそのまま渡せる形式のオブジェクト。キャンセルした場合は`null`
 
 ## サンプルコード
 
