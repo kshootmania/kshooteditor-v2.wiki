@@ -167,7 +167,7 @@ user_scripts/
 | `artistImgFilename` | string | アーティスト画像のファイル名 |
 | `chartAuthor` | string | 譜面作者名 |
 | `difficulty` | number | 難易度番号(0:LT, 1:CH, 2:EX, 3:IN) |
-| `difficultyString` | string | カスタム難易度名(他クライアント向け。KSMでは現状不使用) |
+| `difficultyString` | string | カスタム難易度名(他クライアント向け。K-Shoot MANIAでは現状不使用) |
 | `level` | number | レベル(1〜20) |
 | `dispBpm` | string | 表示用BPM |
 | `stdBpm` | number | ハイスピードの基準BPM(0:自動) |
@@ -187,6 +187,40 @@ user_scripts/
 | `previewDurationMs` | number | プレビュー長さ(ミリ秒) |
 | `legacyFpFilenames` | string[] | f/fp音源(レガシー)の音声ファイル名 |
 
+### 背景設定(chart.bg)
+
+| プロパティ | 型 | 内容 |
+|---|---|---|
+| `filename` | string | 背景ファイル名(ksonフォーマットの`bg.filename`。K-Shoot MANIAでは現状不使用) |
+| `legacyBg` | string[] | プレイ背景のファイル名(ksonフォーマットの`bg.legacy.bg`。1つ目:ゲージ70%未満、2つ目:ゲージ70%以上) |
+| `layer` | object | プレイ背景の前面アニメーションの設定(ksonフォーマットの`bg.legacy.layer`) |
+| `movie` | object | ムービーの設定(ksonフォーマットの`bg.legacy.movie`) |
+
+### 前面アニメーション設定(chart.bg.layer)
+
+| プロパティ | 型 | 内容 |
+|---|---|---|
+| `filename` | string | 前面アニメーションのファイル名 |
+| `durationMs` | number | 1ループの長さ(ミリ秒。0:テンポに同期、負の値:逆再生) |
+| `rotationTilt` | boolean | レーンの傾きに合わせて回転するか |
+| `rotationSpin` | boolean | 回転エフェクトに合わせて回転するか |
+
+### ムービー設定(chart.bg.movie)
+
+| プロパティ | 型 | 内容 |
+|---|---|---|
+| `filename` | string | ムービーのファイル名 |
+| `offsetMs` | number | ムービーの先頭のタイミング(ミリ秒) |
+| `loop` | boolean | ループ再生するか<small>(※v2.3.0〜)</small> |
+| `placement` | string | 表示位置。`"panel"`(パネル表示)、`"behind_layer"`(前面アニメーションの奥)、`"in_front_of_layer"`(前面アニメーションの手前)のいずれか<small>(※v2.3.0〜)</small> |
+| `blendMode` | string | 合成モード。`"normal"`(通常合成)、`"additive"`(加算合成)のいずれか<small>(※v2.3.0〜)</small> |
+| `opacity` | number | 不透明度(1.0が100%)<small>(※v2.3.0〜)</small> |
+| `scale` | number | 拡大率(1.0が100%)<small>(※v2.3.0〜)</small> |
+| `x` | number | 横方向の位置(-100.0〜100.0、0.0が中央、正の値で右)<small>(※v2.3.0〜)</small> |
+| `y` | number | 縦方向の位置(-100.0〜100.0、0.0が中央、正の値で下)<small>(※v2.3.0〜)</small> |
+| `rotationTilt` | boolean | レーンの傾きに合わせて回転するか<small>(※v2.3.0〜)</small> |
+| `rotationSpin` | boolean | 回転エフェクトに合わせて回転するか<small>(※v2.3.0〜)</small> |
+
 ### 要素の配列
 
 | 配列 | 要素のプロパティ | 内容 |
@@ -202,10 +236,16 @@ user_scripts/
 | `chart.zoomBottomEvents` | 同上 | レーンの拡大(下部) |
 | `chart.zoomSideEvents` | 同上 | レーンの左右移動 |
 | `chart.centerSplitEvents` | 同上 | レーンの中央分離 |
+| `chart.highwayWipeEvents` | 同上 | レーン消失<small>(※v2.3.0〜)</small> |
 | `chart.rotationDegEvents` | 同上 | 視点変更の回転角度 |
-| `chart.spins` | `id`, `y`, `direction`, `length` | 回転 |
-| `chart.halfSpins` | `id`, `y`, `direction`, `length` | 半回転 |
+| `chart.rotationDegHighwayEvents` | 同上 | 視点変更の回転角度(レーンのみ)<small>(※v2.3.0〜)</small> |
+| `chart.rotationDegJdglineEvents` | 同上 | 視点変更の回転角度(判定ラインのみ)<small>(※v2.3.0〜)</small> |
+| `chart.rotationDegLayerEvents` | 同上 | 視点変更の回転角度(前面アニメーションのみ)<small>(※v2.3.0〜)</small> |
+| `chart.spins` | `id`, `y`, `direction`, `length`, `count` | 回転 |
+| `chart.halfSpins` | `id`, `y`, `direction`, `length`, `deg` | 半回転 |
 | `chart.swings` | `id`, `y`, `direction`, `length`, `scale`, `repeat`, `decayOrder` | ばねエフェクト |
+| `chart.camPatternCustoms` | `id`, `y`, `name`, `direction`, `length`, `scale` | カスタム視点パターン<small>(※v2.3.0〜)</small> |
+| `chart.camPatternDefs` | `name`, `body`, `slamShake`, `flipByDirection` | 視点パターン定義<small>(※v2.3.0〜)</small> |
 | `chart.comments` | `id`, `y`, `text` | 注釈コメント |
 | `chart.fxEffectDefs` | `name`, `type`, `params` | FX音声エフェクトの定義 |
 | `chart.laserEffectDefs` | `name`, `type`, `params` | LASER音声エフェクトの定義 |
@@ -229,6 +269,15 @@ user_scripts/
 - `curve`は`{ a, b }`形式の曲線パラメータ
 - 視点変更系(レーンの拡大など)と譜面速度の`v`は開始値、`vf`は終了値
 - `spins`、`halfSpins`、`swings`の`direction`は-1が左、1が右
+- `spins`の`count`は回転数(既定値1)、`halfSpins`の`deg`は角度(既定値60.0)<small>(※v2.3.0〜)</small>
+- `camPatternCustoms`は配置したカスタム視点パターンの配列<small>(※v2.3.0〜)</small>
+    - `name`は視点パターン定義の名前
+    - `direction`は-1が左、1が右、0が自動(直角LASERに関わらずその位置で発動)
+    - `scale`は倍率(既定値1.0)
+- `camPatternDefs`は視点パターン定義の配列<small>(※v2.3.0〜)</small>
+    - `body`は`zoomTop`、`zoomBottom`、`zoomSide`、`rotationDeg`、`rotationDegHighway`、`rotationDegJdgline`、`rotationDegLayer`、`centerSplit`、`highwayWipe`の各プロパティを持つオブジェクト
+    - `body`の各プロパティは`y`, `v`, `vf`, `curve`を持つ点の配列(`y`は発動位置からの相対位置)
+    - `slamShake`は直角LASERで揺らすか、`flipByDirection`は左向き直角LASERで左右反転するか(いずれも既定値true)
 
 ## 選択状態
 
@@ -247,7 +296,12 @@ user_scripts/
 | `zoomBottom` | レーンの拡大(下部) |
 | `zoomSide` | レーンの左右移動 |
 | `rotationDeg` | 視点変更の回転角度 |
+| `rotationDegHighway` | 視点変更の回転角度(レーンのみ)<small>(※v2.3.0〜)</small> |
+| `rotationDegJdgline` | 視点変更の回転角度(判定ラインのみ)<small>(※v2.3.0〜)</small> |
+| `rotationDegLayer` | 視点変更の回転角度(前面アニメーションのみ)<small>(※v2.3.0〜)</small> |
 | `centerSplit` | レーンの中央分離 |
+| `highwayWipe` | レーン消失<small>(※v2.3.0〜)</small> |
+| `camPatternCustom` | カスタム視点パターン<small>(※v2.3.0〜)</small> |
 | `stop` | 譜面停止 |
 | `scrollSpeed` | 譜面速度 |
 | `comment` | 注釈コメント |
@@ -607,6 +661,7 @@ Editor.setEditTarget("ChipBT");
 
 - `value` (string型): 以下のいずれか
   - `"Position"`、`"ChipBT"`、`"LongBT"`、`"ChipFX"`、`"LongFX"`、`"LaserLeft"`、`"LaserRight"`、`"LaserAudioEffect"`、`"FilterGain"`、`"SlamVolume"`、`"LaserSlamSound"`、`"Spin"`、`"Tilt"`、`"RotationDeg"`、`"ZoomTop"`、`"ZoomBottom"`、`"ZoomSide"`、`"CenterSplit"`、`"Stop"`、`"ScrollSpeed"`、`"FXParamChange"`、`"LaserParamChange"`、`"Comment"`
+  - `"CamPatternCustom"`、`"RotationDegHighway"`、`"RotationDegJdgline"`、`"RotationDegLayer"`、`"HighwayWipe"`<small>(※v2.3.0〜)</small>
 
 ### 戻り値
 
@@ -1557,6 +1612,7 @@ Render.renderMovie("output.mp4", { width: 1920, height: 1080, hispeed: 600 });
 | `assistTickVolume` | number | 100 | Assist Tickの音量(0〜100) |
 | `includePrepareScreen` | boolean | true | プレイ前の画面を含めるか |
 | `includePerfectDisplay` | boolean | true | PERFECT表示とフェードアウトを含めるか |
+| `bgBrightness` | number | 100 | プレイ背景の明るさ(0〜100)<small>(※v2.3.0〜)</small> |
 
 ### 戻り値
 
@@ -1566,7 +1622,7 @@ Render.renderMovie("output.mp4", { width: 1920, height: 1080, hispeed: 600 });
 
 - キャンセルした場合や失敗した場合は例外がthrowされます
 - `chartFilePath`省略時、`Editor.setChart`による変更はスクリプト完了後に反映されるため、書き出されるのは変更前の譜面です
-- 譜面で指定したムービーファイル(左側に出る小窓のムービー)は動画に含まれません
+- 譜面で指定したムービーファイルは、v2.3.0以降で動画に含まれます(v2.2.1では含まれません)
 
 ### `Render.showAudioRenderOptionsDialog()` <small>(※v2.2.1〜)</small>
 
